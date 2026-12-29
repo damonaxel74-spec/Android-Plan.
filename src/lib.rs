@@ -11,44 +11,50 @@ fn android_main(app: slint::android::AndroidApp) {
 
     match MainWindow::new() {
         Ok(window) => {
-            let app_for_location = app.clone();
+            let app_location = app.clone();
             let weak_window = window.as_weak();
 
             window.on_locate_requested(move || {
-                let app = app_for_location.clone();
+                let app = app_location.clone();
                 let weak = weak_window.clone();
 
-                app_for_location.run_on_java_main_thread(Box::new(move || {
+                app_location.run_on_java_main_thread(Box::new(move || {
                     let result = (|| -> Result<String, String> {
                         let vm = unsafe {
                             jni::JavaVM::from_raw(app.vm_as_ptr().cast())
+                        }
+                        .map_err(|e| e.to_string())?;
+
+                        let mut env = vm
+                            .attach_current_thread()
+                            .map_err(|e| e.to_string())?;
+
+                        let activity_ptr =
+                            app.activity_as_ptr() as jni::sys::jobject;
+
+                        let activity = unsafe {
+                            jni::objects::JObject::from_raw(activity_ptr)
                         };
 
-                        vm.attach_current_thread(|env| {
-                            let activity_ptr =
-                                app.activity_as_ptr() as jni::sys::jobject;
+                        let value = env.call_static_method(
+                            "com/androidplan/app/LocationBridge",
+                            "getLocation",
+                            "(Landroid/app/Activity;)Ljava/lang/String;",
+                            &[jni::objects::JValue::Object(&activity)],
+                        ).map_err(|e| e.to_string())?;
 
-                            let activity = unsafe {
-                                jni::objects::JObject::from_raw(activity_ptr)
-                            };
+                        let object = value.l()
+                            .map_err(|e| e.to_string())?;
 
-                            let value = env.call_static_method(
-                                "com/androidplan/app/LocationBridge",
-                                "getLocation",
-                                "(Landroid/app/Activity;)Ljava/lang/String;",
-                                &[jni::objects::JValue::Object(&activity)],
-                            )?;
+                        let location =
+                            jni::objects::JString::from(object);
 
-                            let object = value.l()?;
-                            let location =
-                                jni::objects::JString::from(object);
+                        let text: String = env
+                            .get_string(&location)
+                            .map_err(|e| e.to_string())?
+                            .into();
 
-                            let text: String =
-                                env.get_string(&location)?.into();
-
-                            Ok(text)
-                        })
-                        .map_err(|error| error.to_string())?
+                        Ok(text)
                     })();
 
                     let message = match result {
