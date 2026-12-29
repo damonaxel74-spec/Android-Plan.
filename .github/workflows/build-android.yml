@@ -29,18 +29,21 @@ jobs:
       - name: Install cargo-apk2
         run: cargo install cargo-apk2 --locked
 
-      - name: Build APK
+      - name: Build debug APK
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
           ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
-        run: cargo apk2 build --target aarch64-linux-android --lib --release
+        run: cargo apk2 build --target aarch64-linux-android --lib
 
-      - name: Check APK
-        run: find target/release/apk -type f -name "*.apk"
+      - name: Collect APK
+        run: |
+          mkdir -p artifacts
+          find target -type f -name "*.apk" -exec cp {} artifacts/ \;
+          test -n "$(find artifacts -type f -name '*.apk')"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: android-plan-apk
-          path: target/release/apk/*.apk
+          path: artifacts/*.apk
           if-no-files-found: error
