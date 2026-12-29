@@ -33,11 +33,14 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
           ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
-        run: cargo apk2 build --target aarch64-linux-android --lib
+        run: cargo apk2 build --target aarch64-linux-android --lib --release
+
+      - name: Check APK
+        run: find target/release/apk -type f -name "*.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: android-plan-apk
-          path: target/**/android/*.apk
+          path: target/release/apk/*.apk
           if-no-files-found: error
