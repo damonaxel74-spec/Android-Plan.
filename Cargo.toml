@@ -1,3 +1,4 @@
+
 [package]
 name = "android-plan"
 version = "0.1.0"
@@ -22,7 +23,23 @@ slint-build = "1.19.1"
 
 [package.metadata.android]
 package = "com.androidplan.app"
-label = "Android Plan"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
 min_sdk_version = 26
 target_sdk_version = 35
-build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.application]
+label = "Android Plan"
+
+[[package.metadata.android.application.activity]]
+name = "android.app.NativeActivity"
+exported = true
+
+[[package.metadata.android.application.activity.meta_data]]
+name = "android.app.lib_name"
+value = "android_plan"
+
+[[package.metadata.android.application.activity.intent_filter]]
+actions = ["android.intent.action.MAIN"]
+categories = ["android.intent.category.LAUNCHER"]
