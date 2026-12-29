@@ -1,0 +1,28 @@
+[package]
+name = "android-plan"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Android Plan - application de navigation Android en Rust"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+slint = { version = "1.19.1", default-features = false, features = [
+    "std",
+    "compat-1-2",
+    "renderer-software",
+    "backend-android-activity-06"
+] }
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[package.metadata.android]
+package = "com.androidplan.app"
+label = "Android Plan"
+min_sdk_version = 26
+target_sdk_version = 35
+build_targets = ["aarch64-linux-android"]
